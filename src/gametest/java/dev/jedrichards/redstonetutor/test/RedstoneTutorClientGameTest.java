@@ -43,6 +43,10 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 			server.runCommand("/time set noon");
 			server.runCommand("/weather clear");
 			server.runCommand("/gamerule advance_time false");
+			// Survival with only some of the materials, so the HUD and picker show what's missing.
+			server.runCommand("/gamemode survival @a");
+			server.runCommand("/give @a minecraft:iron_door 1");
+			server.runCommand("/give @a minecraft:redstone 1");
 			server.runCommand("/fill -8 99 -8 8 99 12 minecraft:smooth_stone");
 			server.runCommand("/fill -8 100 -8 8 110 12 minecraft:air");
 			server.runCommand("/tp @a 3.5 102.5 -3.5 40 30");
@@ -137,7 +141,8 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 
 			context.runOnClient(client -> Session.clear());
 
-			// Picker (R) and handbook.
+			// Picker (R) with materials, and the handbook.
+			context.runOnClient(client -> Session.select(BUILD));
 			context.getInput().pressKey(InputConstants.KEY_R);
 			context.waitFor(client -> client.gui.screen() != null, 100);
 			context.waitTicks(5);

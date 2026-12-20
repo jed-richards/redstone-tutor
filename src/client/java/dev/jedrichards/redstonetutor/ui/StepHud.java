@@ -1,14 +1,18 @@
 package dev.jedrichards.redstonetutor.ui;
 
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import dev.jedrichards.redstonetutor.content.CheckSpec;
+import dev.jedrichards.redstonetutor.content.Materials;
 import dev.jedrichards.redstonetutor.content.StepSpec;
 import dev.jedrichards.redstonetutor.session.ActiveBuild;
 import dev.jedrichards.redstonetutor.session.CheckRunner;
@@ -93,8 +97,25 @@ public final class StepHud {
 		ConceptCard.extract(graphics, x, y + height + 4);
 	}
 
-	/** Extra lines while building (the materials you're missing, added in milestone 5). */
+	/** While building in survival: what you still need but aren't carrying. */
 	private static List<Line> extraBuildingLines() {
-		return List.of();
+		Minecraft minecraft = Minecraft.getInstance();
+		ActiveBuild build = Session.active();
+		if (build == null || minecraft.player == null || minecraft.level == null || minecraft.player.hasInfiniteMaterials()) {
+			return List.of();
+		}
+		Map<Item, Integer> remaining = Materials.of(build.spec(),
+				block -> build.status(minecraft.level, block) != ActiveBuild.Status.PLACED);
+		StringBuilder missing = new StringBuilder();
+		for (Map.Entry<Item, Integer> entry : remaining.entrySet()) {
+			int short_ = entry.getValue() - Materials.count(minecraft.player.getInventory(), entry.getKey());
+			if (short_ > 0) {
+				if (!missing.isEmpty()) {
+					missing.append(", ");
+				}
+				missing.append(short_).append(" ").append(new ItemStack(entry.getKey()).getHoverName().getString());
+			}
+		}
+		return missing.isEmpty() ? List.of() : List.of(new Line("Missing: " + missing, BAD));
 	}
 }

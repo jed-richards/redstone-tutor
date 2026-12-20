@@ -81,13 +81,20 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 2. Content loader + anchor/rotation + step progression. ✅ Done. Builds load from JSON with a resource reload listener (F3+T reloads them). G places the selected build facing your way; only the current step's ghosts show (plus any earlier blocks that got broken), and wrong blocks get a red box. `/redstonetutor list | pick <build> | stop` stands in for the picker until milestone 3. First build: `button_plate_door`.
 3. HUD line, concept cards, handbook. ✅ Done (0.2.0). R opens the build picker; concept cards show the first time a step uses a concept; the handbook lists every concept met so far. Learned concepts and finished builds are saved in `config/redstonetutor/progress.json` (per install, not per world: what you've learned carries across worlds). `/redstonetutor reset` clears it.
 4. "Does it work?" checks. ✅ Done (0.3.0). When every block is placed the steps freeze (working redstone moves blocks around) and the checks start. A check with a `trigger` waits for it to switch on (e.g. button powered), then expects the result (door open) within `timeout_ticks`; a miss shows the `hint` and you can try again. Checks without a trigger just wait for the result. Passing them all marks the build finished.
-5. Materials list (later: hand off to Craft Tracker's sidebar).
+5. Materials list. ✅ Done (0.4.0). The picker lists each item with have/need (green when you have enough); while building in survival the HUD lists what you're still missing. Creative skips the counts.
 6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
 7. Stable release: v1.0.0.
 
 ## Versioning
 
 A minor release after each milestone (0.2.0, 0.3.0, …), patch releases only for fixes, and v1.0.0 once it's stable. Bumping `version=` in `gradle.properties` on `main` publishes the release; `-dev` versions are never released. (v0.1.0 is an empty early release and v0.1.1 has milestones 1–2; both stay.)
+
+## Later ideas
+
+- **Handbook diagrams**: a small picture per concept (top-down block grid or a mini 3D render of the parts) next to the text.
+- Hand the materials list to Craft Tracker's sidebar when both mods are installed.
+- Nether tier: auto lamps, observer sugar cane farm, item sorter.
+- T flip-flop upgrade: one button toggles the piston door.
 
 ## Out of scope for v1
 

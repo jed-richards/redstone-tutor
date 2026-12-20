@@ -1,6 +1,7 @@
 package dev.jedrichards.redstonetutor.ui;
 
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
@@ -9,10 +10,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import dev.jedrichards.redstonetutor.content.BuildSpec;
 import dev.jedrichards.redstonetutor.content.Builds;
 import dev.jedrichards.redstonetutor.content.Concepts;
+import dev.jedrichards.redstonetutor.content.Materials;
 import dev.jedrichards.redstonetutor.content.StepSpec;
 import dev.jedrichards.redstonetutor.progress.Progress;
 import dev.jedrichards.redstonetutor.session.Session;
@@ -113,8 +117,32 @@ public class BuildPickerScreen extends Screen {
 		this.extractDetails(graphics, x, y, width);
 	}
 
-	/** Hook for extra details under the summary (materials list, added in milestone 5). */
+	/** The materials list: item icon, how many you need, and how many you have (green when enough). */
 	protected void extractDetails(GuiGraphicsExtractor graphics, int x, int y, int width) {
+		Map<Item, Integer> materials = Materials.of(this.selected);
+		if (materials.isEmpty()) {
+			return;
+		}
+		boolean creative = this.minecraft.player != null && this.minecraft.player.hasInfiniteMaterials();
+		graphics.text(this.font, creative ? "Materials (creative: you have it all)" : "Materials (have / need)", x, y, 0xFFA0A0A0);
+		y += this.font.lineHeight + 4;
+		int column = 0;
+		int columnWidth = Math.max(140, width / 2);
+		for (Map.Entry<Item, Integer> entry : materials.entrySet()) {
+			ItemStack stack = new ItemStack(entry.getKey());
+			int need = entry.getValue();
+			int have = this.minecraft.player == null ? 0 : Materials.count(this.minecraft.player.getInventory(), entry.getKey());
+			int cx = x + column * columnWidth;
+			graphics.item(stack, cx, y);
+			String label = (creative ? need + "× " : Math.min(have, need) + "/" + need + "  ") + stack.getHoverName().getString();
+			int color = creative || have >= need ? 0xFF7CFF7C : 0xFFFF8080;
+			graphics.text(this.font, label, cx + 20, y + 4, color);
+			column++;
+			if ((column + 1) * columnWidth > width) {
+				column = 0;
+				y += 18;
+			}
+		}
 	}
 
 	public @Nullable BuildSpec selected() {
