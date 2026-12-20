@@ -81,7 +81,11 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 4. "Does it work?" checks.
 5. Materials list (later: hand off to Craft Tracker's sidebar).
 6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
-7. Release 0.1.0.
+7. Stable release.
+
+## Versioning
+
+Patch releases (0.1.1, 0.1.2, …) after each milestone until it feels stable, then a minor bump. Bumping `version=` in `gradle.properties` on `main` publishes the release; `-dev` versions are never released. (v0.1.0 is an empty early release, left in place.)
 
 ## Out of scope for v1
 
