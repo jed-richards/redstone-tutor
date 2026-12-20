@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "redstonetutor",
+	"version": "${version}",
+	"name": "Redstone Tutor",
+	"description": "Guided redstone builds for your survival world, with ghost blocks, explanations as you go, and a check that it works.",
+	"authors": ["Jed Richards"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.jedrichards.redstonetutor.RedstoneTutorClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
