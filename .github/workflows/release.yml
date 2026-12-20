@@ -1,0 +1,53 @@
+name: Release
+
+# Publishes a GitHub Release (with the mod jar attached) whenever main has a version in
+# gradle.properties that hasn't been released yet. To release: bump version=, commit, push.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is this version already released?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2)
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already released, nothing to do."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.new == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - if: steps.version.outputs.new == 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.version.outputs.new == 'true'
+        run: ./gradlew build
+
+      - name: Publish the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          jar=$(ls build/libs/redstone-tutor-*.jar | grep -v -- '-sources.jar')
+          gh release create "$TAG" "$jar" \
+            --target "$GITHUB_SHA" \
+            --title "Redstone Tutor $TAG" \
+            --generate-notes
