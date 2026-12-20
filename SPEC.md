@@ -1,0 +1,88 @@
+# Redstone Tutor — v1 spec
+
+## Goal
+
+Learn redstone by building things we actually use in our survival world. The mod shows each build as ghost blocks, explains each piece as you place it, and checks at the end that the build works. The concepts (gates, pulses, clocks, memory) are learned along the way and collected in a handbook you can reopen.
+
+## Constraints
+
+- **Client-only** (`"environment": "client"`). Works in singleplayer and on Kenadie's LAN world without her installing anything.
+- **Survival-first.** Ghost blocks are a visual guide only: no auto-placing, no inventory changes, no custom packets.
+- **Overworld materials only in v1.** Nether-tier builds (lamps, observers, comparators) come later.
+- Installable with Prism Launcher (Linux) and the official launcher (macOS).
+
+The client already receives block states, so it can check both placement (block + facing) and behavior (`powered`, `open`, `extended`, wire `power`) without a server component. It can't see container contents, so checks never depend on what's inside chests or hoppers.
+
+## v1 builds
+
+| # | Build | Teaches | Key materials |
+|---|-------|---------|---------------|
+| 1 | Iron door: button inside, pressure plate outside | Power sources, dust, OR | Iron, redstone, stone |
+| 2 | Combination-lock door | AND, NOT (torch inverter) | Levers, torches, redstone |
+| 3 | Hidden 2-tall piston door | Pistons, pulses, timing | Sticky pistons (slime balls) |
+| 4 | Timed sugar cane farm | Clocks (repeater loop), delay | Repeaters, pistons, hoppers |
+
+Stretch (v1.1): a "one button toggles the door" upgrade to #3, which teaches memory (T flip-flop).
+
+## Player flow
+
+1. Press the menu key → pick a build → see its materials list.
+2. Look at a block and press the place key → ghost build appears at that spot, rotated to the way you're facing. Move/rotate/cancel with keys.
+3. Steps: only the current step's ghost blocks show. A HUD line says what to place; when you place it correctly the step completes and a short **concept card** pops up the first time a concept appears ("This torch is a NOT gate…").
+4. **"Does it work?"** check: the HUD asks you to do something (step on the plate) and watches for the expected result (door opens). Pass/fail with a hint on fail.
+5. **Handbook** screen: every concept seen so far, with a small diagram and an "expand it" note (e.g. 3-input AND).
+
+Progress (finished builds, seen concepts) is saved per world in the client config folder.
+
+## Content format (data, not code)
+
+Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redstonetutor/concepts/`. Adding a build means writing JSON, not Java.
+
+```json
+{
+  "id": "button_plate_door",
+  "title": "Iron door with button and plate",
+  "tier": "overworld",
+  "steps": [
+    {
+      "text": "Place the iron door",
+      "concept": "power_sources",
+      "blocks": [
+        { "pos": [0, 0, 0], "block": "minecraft:iron_door", "props": { "facing": "south", "half": "lower" } }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "text": "Step on the pressure plate",
+      "expect": [ { "pos": [0, 0, 0], "props": { "open": "true" } } ],
+      "timeout_ticks": 60
+    }
+  ]
+}
+```
+
+- Positions are relative to the anchor, authored facing south, rotated with `BlockState.rotate`.
+- Placement matches block id + the props listed (so transient props like `powered` don't matter).
+- Materials list is derived from the blocks.
+
+## Architecture (client source set)
+
+- `content/` — JSON loading (resource reload listener), records for Build/Step/Check/Concept.
+- `session/` — the active build: anchor, rotation, current step, placement verification on client tick, check runner.
+- `render/` — ghost block rendering in the world.
+- `ui/` — build picker, HUD line, concept card toast, handbook screen.
+
+## Build order
+
+1. **Spike: ghost blocks** (riskiest — rendering changed a lot in 26.3/26.4). Hardcoded block list drawn translucent at an anchor; verify with headless game test screenshots. Fallback if it's painful: outline boxes + item icons.
+2. Content loader + anchor/rotation + step progression.
+3. HUD line, concept cards, handbook.
+4. "Does it work?" checks.
+5. Materials list (later: hand off to Craft Tracker's sidebar).
+6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
+7. Release 0.1.0.
+
+## Out of scope for v1
+
+Nether-tier parts, schematic import, analyzing free-form circuits, auto-building, multiplayer sync, quizzes.
