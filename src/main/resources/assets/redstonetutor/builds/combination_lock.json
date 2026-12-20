@@ -1,0 +1,232 @@
+{
+	"title": "Combination lock door",
+	"order": 2,
+	"tier": "overworld",
+	"summary": "An iron door that only opens when lever A is on and lever B is off. Built from torches (NOT) and dust (OR): your first logic circuit.",
+	"steps": [
+		{
+			"text": "Place an iron door",
+			"blocks": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"block": "minecraft:iron_door",
+					"props": {
+						"half": "lower",
+						"facing": "south"
+					},
+					"match": [
+						"half"
+					]
+				},
+				{
+					"pos": [
+						0,
+						1,
+						0
+					],
+					"block": "minecraft:iron_door",
+					"props": {
+						"half": "upper",
+						"facing": "south"
+					},
+					"match": [
+						"half"
+					]
+				}
+			]
+		},
+		{
+			"text": "Place two blocks with a lever on top of each: A on the right, B on the left",
+			"blocks": [
+				{
+					"pos": [
+						4,
+						0,
+						-3
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						4,
+						1,
+						-3
+					],
+					"block": "minecraft:lever",
+					"props": {
+						"face": "floor",
+						"facing": "south"
+					},
+					"match": [
+						"face"
+					]
+				},
+				{
+					"pos": [
+						2,
+						0,
+						-3
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						2,
+						1,
+						-3
+					],
+					"block": "minecraft:lever",
+					"props": {
+						"face": "floor",
+						"facing": "south"
+					},
+					"match": [
+						"face"
+					]
+				}
+			]
+		},
+		{
+			"text": "Put a redstone torch on the front of lever A's block",
+			"concept": "not_gate",
+			"blocks": [
+				{
+					"pos": [
+						4,
+						0,
+						-2
+					],
+					"block": "minecraft:redstone_wall_torch",
+					"props": {
+						"facing": "south"
+					},
+					"match": [
+						"facing"
+					]
+				}
+			]
+		},
+		{
+			"text": "Lay dust from the torch past lever B's block",
+			"concept": "redstone_dust",
+			"blocks": [
+				{
+					"pos": [
+						3,
+						0,
+						-2
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						2,
+						0,
+						-2
+					],
+					"block": "minecraft:redstone_wire"
+				}
+			]
+		},
+		{
+			"text": "Add a block at the end of the dust, a torch on its far side, and dust from the torch to the door",
+			"concept": "and_gate",
+			"blocks": [
+				{
+					"pos": [
+						1,
+						0,
+						-2
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						0,
+						0,
+						-2
+					],
+					"block": "minecraft:redstone_wall_torch",
+					"props": {
+						"facing": "west"
+					},
+					"match": [
+						"facing"
+					]
+				},
+				{
+					"pos": [
+						0,
+						0,
+						-1
+					],
+					"block": "minecraft:redstone_wire"
+				}
+			]
+		}
+	],
+	"checks": [
+		{
+			"text": "Flip lever A on (leave B off)",
+			"hint": "Is lever B off? The door only opens for A on, B off.",
+			"trigger": [
+				{
+					"pos": [
+						4,
+						1,
+						-3
+					],
+					"props": {
+						"powered": "true"
+					}
+				}
+			],
+			"expect": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"props": {
+						"open": "true"
+					}
+				}
+			],
+			"timeout_ticks": 30
+		},
+		{
+			"text": "Now flip lever B on: the door should lock",
+			"hint": "Lever B's dust has to run into the same block as the torch's dust.",
+			"trigger": [
+				{
+					"pos": [
+						2,
+						1,
+						-3
+					],
+					"props": {
+						"powered": "true"
+					}
+				}
+			],
+			"expect": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"props": {
+						"open": "false"
+					}
+				}
+			],
+			"timeout_ticks": 30
+		}
+	]
+}

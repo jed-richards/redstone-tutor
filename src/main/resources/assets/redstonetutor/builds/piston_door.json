@@ -1,0 +1,236 @@
+{
+	"title": "Hidden piston door",
+	"order": 3,
+	"tier": "overworld",
+	"summary": "A wall that slides open when you flip a hidden lever. Two sticky pistons hold the doorway shut; a torch inverter lets the lever pull them back. Needs 2 slime balls for the sticky pistons.",
+	"steps": [
+		{
+			"text": "Build the frame: a column on the left and a beam across the top",
+			"blocks": [
+				{
+					"pos": [
+						-1,
+						0,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						-1,
+						1,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						-1,
+						2,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						0,
+						2,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						1,
+						2,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				}
+			]
+		},
+		{
+			"text": "Fill the doorway with the two blocks that will slide",
+			"blocks": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						0,
+						1,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				}
+			]
+		},
+		{
+			"text": "Place two sticky pistons, stacked, facing the doorway (leave a gap)",
+			"concept": "sticky_pistons",
+			"blocks": [
+				{
+					"pos": [
+						2,
+						0,
+						0
+					],
+					"block": "minecraft:sticky_piston",
+					"props": {
+						"facing": "west"
+					},
+					"match": [
+						"facing"
+					]
+				},
+				{
+					"pos": [
+						2,
+						1,
+						0
+					],
+					"block": "minecraft:sticky_piston",
+					"props": {
+						"facing": "west"
+					},
+					"match": [
+						"facing"
+					]
+				}
+			]
+		},
+		{
+			"text": "Power the pistons: a block behind, a torch on its front, a block on the torch",
+			"concept": "not_gate",
+			"blocks": [
+				{
+					"pos": [
+						3,
+						0,
+						1
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						3,
+						0,
+						0
+					],
+					"block": "minecraft:redstone_wall_torch",
+					"props": {
+						"facing": "north"
+					},
+					"match": [
+						"facing"
+					]
+				},
+				{
+					"pos": [
+						3,
+						1,
+						0
+					],
+					"block": "minecraft:stone"
+				}
+			]
+		},
+		{
+			"text": "Put the lever on top of the block behind the torch",
+			"blocks": [
+				{
+					"pos": [
+						3,
+						1,
+						1
+					],
+					"block": "minecraft:lever",
+					"props": {
+						"face": "floor",
+						"facing": "south"
+					},
+					"match": [
+						"face"
+					]
+				}
+			]
+		}
+	],
+	"checks": [
+		{
+			"text": "Flip the lever on: the wall should slide open",
+			"hint": "The lever has to be on the block the torch is stuck to.",
+			"trigger": [
+				{
+					"pos": [
+						3,
+						1,
+						1
+					],
+					"props": {
+						"powered": "true"
+					}
+				}
+			],
+			"expect": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"block": "minecraft:air"
+				},
+				{
+					"pos": [
+						0,
+						1,
+						0
+					],
+					"block": "minecraft:air"
+				}
+			],
+			"timeout_ticks": 30
+		},
+		{
+			"text": "Flip it off again: the wall should close",
+			"hint": "Are the pistons sticky? Regular pistons push but don't pull back.",
+			"trigger": [
+				{
+					"pos": [
+						3,
+						1,
+						1
+					],
+					"props": {
+						"powered": "false"
+					}
+				}
+			],
+			"expect": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						0,
+						1,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				}
+			],
+			"timeout_ticks": 30
+		}
+	]
+}

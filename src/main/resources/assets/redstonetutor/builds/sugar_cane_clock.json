@@ -1,0 +1,254 @@
+{
+	"title": "Sugar cane farm with a clock",
+	"order": 4,
+	"tier": "overworld",
+	"summary": "A torch-and-repeater clock that fires a piston every couple of seconds, chopping sugar cane as it grows. Teaches repeaters and clocks. Pick up the cane it drops (hoppers can collect it later).",
+	"steps": [
+		{
+			"text": "Make a farm bed: dirt, water beside it, and blocks to hold the water in",
+			"blocks": [
+				{
+					"pos": [
+						-4,
+						0,
+						0
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						-3,
+						0,
+						1
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						-3,
+						0,
+						-1
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						-3,
+						0,
+						0
+					],
+					"block": "minecraft:water"
+				},
+				{
+					"pos": [
+						-2,
+						0,
+						0
+					],
+					"block": "minecraft:dirt"
+				}
+			]
+		},
+		{
+			"text": "Plant sugar cane on the dirt",
+			"blocks": [
+				{
+					"pos": [
+						-2,
+						1,
+						0
+					],
+					"block": "minecraft:sugar_cane"
+				}
+			]
+		},
+		{
+			"text": "Clock: a block with a redstone torch on its right side",
+			"blocks": [
+				{
+					"pos": [
+						0,
+						0,
+						0
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						1,
+						0,
+						0
+					],
+					"block": "minecraft:redstone_wall_torch",
+					"props": {
+						"facing": "east"
+					},
+					"match": [
+						"facing"
+					]
+				}
+			]
+		},
+		{
+			"text": "Add two repeaters (set them to 4 ticks) for the loop",
+			"concept": "repeaters",
+			"blocks": [
+				{
+					"pos": [
+						2,
+						0,
+						0
+					],
+					"block": "minecraft:repeater",
+					"props": {
+						"facing": "west",
+						"delay": "4"
+					},
+					"match": [
+						"facing"
+					]
+				},
+				{
+					"pos": [
+						2,
+						0,
+						2
+					],
+					"block": "minecraft:repeater",
+					"props": {
+						"facing": "east",
+						"delay": "4"
+					},
+					"match": [
+						"facing"
+					]
+				}
+			]
+		},
+		{
+			"text": "Close the loop with dust back into the block",
+			"concept": "clocks",
+			"blocks": [
+				{
+					"pos": [
+						3,
+						0,
+						0
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						3,
+						0,
+						1
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						3,
+						0,
+						2
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						1,
+						0,
+						2
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						0,
+						0,
+						2
+					],
+					"block": "minecraft:redstone_wire"
+				},
+				{
+					"pos": [
+						0,
+						0,
+						1
+					],
+					"block": "minecraft:redstone_wire"
+				}
+			]
+		},
+		{
+			"text": "Torch on top of the clock block, a block on it, and a piston facing the cane",
+			"blocks": [
+				{
+					"pos": [
+						0,
+						1,
+						0
+					],
+					"block": "minecraft:redstone_torch"
+				},
+				{
+					"pos": [
+						0,
+						2,
+						0
+					],
+					"block": "minecraft:stone"
+				},
+				{
+					"pos": [
+						-1,
+						2,
+						0
+					],
+					"block": "minecraft:piston",
+					"props": {
+						"facing": "west"
+					},
+					"match": [
+						"facing"
+					]
+				}
+			]
+		}
+	],
+	"checks": [
+		{
+			"text": "Watch the piston: it should push out...",
+			"hint": "The torch on top of the clock block powers the block above it, which powers the piston.",
+			"expect": [
+				{
+					"pos": [
+						-1,
+						2,
+						0
+					],
+					"props": {
+						"extended": "true"
+					}
+				}
+			],
+			"timeout_ticks": 100
+		},
+		{
+			"text": "...and pull back on its own",
+			"hint": "If the torch burned out, slow the clock: turn the repeaters up to 4 ticks.",
+			"expect": [
+				{
+					"pos": [
+						-1,
+						2,
+						0
+					],
+					"props": {
+						"extended": "false"
+					}
+				}
+			],
+			"timeout_ticks": 100
+		}
+	]
+}

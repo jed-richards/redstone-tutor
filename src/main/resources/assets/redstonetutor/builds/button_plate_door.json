@@ -1,11 +1,11 @@
 {
-	"title": "Iron door: plate outside, button inside",
-	"summary": "An iron door you open from outside by stepping on a plate, and from inside with a button. Your first look at inputs, outputs, and OR.",
+	"title": "Plate & button door",
 	"order": 1,
 	"tier": "overworld",
+	"summary": "An iron door in a wall: step on a plate outside to open it, press a button inside. Your first look at inputs, outputs, powering through blocks, and OR.",
 	"steps": [
 		{
-			"text": "Place an iron door",
+			"text": "Place an iron door (stand outside, facing in)",
 			"concept": "redstone_outputs",
 			"blocks": [
 				{
@@ -41,7 +41,45 @@
 			]
 		},
 		{
-			"text": "Put a stone pressure plate on the outside",
+			"text": "Build a wall on both sides of the door",
+			"concept": "powered_blocks",
+			"blocks": [
+				{
+					"pos": [
+						-1,
+						0,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						-1,
+						1,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						1,
+						0,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				},
+				{
+					"pos": [
+						1,
+						1,
+						0
+					],
+					"block": "minecraft:stone_bricks"
+				}
+			]
+		},
+		{
+			"text": "Put a stone pressure plate outside, in front of the door",
 			"concept": "power_sources",
 			"blocks": [
 				{
@@ -55,44 +93,23 @@
 			]
 		},
 		{
-			"text": "Run redstone dust from the door, inside",
-			"concept": "redstone_dust",
-			"blocks": [
-				{
-					"pos": [
-						0,
-						0,
-						1
-					],
-					"block": "minecraft:redstone_wire"
-				},
-				{
-					"pos": [
-						0,
-						0,
-						2
-					],
-					"block": "minecraft:redstone_wire"
-				}
-			]
-		},
-		{
-			"text": "Put a button on the floor at the end of the dust",
+			"text": "Put a button on the inside of the wall, next to the door",
 			"concept": "or_gate",
 			"blocks": [
 				{
 					"pos": [
-						0,
-						0,
-						3
+						1,
+						1,
+						1
 					],
 					"block": "minecraft:stone_button",
 					"props": {
-						"face": "floor",
-						"facing": "north"
+						"face": "wall",
+						"facing": "south"
 					},
 					"match": [
-						"face"
+						"face",
+						"facing"
 					]
 				}
 			]
@@ -101,13 +118,13 @@
 	"checks": [
 		{
 			"text": "Press the button",
-			"hint": "Is the dust running straight into the door?",
+			"hint": "The button has to be on the wall block right next to the top of the door.",
 			"trigger": [
 				{
 					"pos": [
-						0,
-						0,
-						3
+						1,
+						1,
+						1
 					],
 					"props": {
 						"powered": "true"

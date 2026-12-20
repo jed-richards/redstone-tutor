@@ -17,12 +17,12 @@ The client already receives block states, so it can check both placement (block 
 
 | # | Build | Teaches | Key materials |
 |---|-------|---------|---------------|
-| 1 | Iron door: button inside, pressure plate outside | Power sources, dust, OR | Iron, redstone, stone |
-| 2 | Combination-lock door | AND, NOT (torch inverter) | Levers, torches, redstone |
-| 3 | Hidden 2-tall piston door | Pistons, pulses, timing | Sticky pistons (slime balls) |
-| 4 | Timed sugar cane farm | Clocks (repeater loop), delay | Repeaters, pistons, hoppers |
+| 1 | Plate & button door: iron door in a wall, plate outside, button on the wall inside | Inputs/outputs, power sources, powering through blocks, OR | Iron door, stone bricks, plate, button |
+| 2 | Combination lock door: opens only for lever A on, B off | Dust, NOT (torch), AND (De Morgan) | Levers, torches, redstone |
+| 3 | Hidden piston door: hidden lever slides a 1x2 wall open | Sticky pistons, NOT | Sticky pistons (slime balls), torch, lever |
+| 4 | Sugar cane farm with a clock: torch + repeater clock fires a piston | Repeaters, clocks | Repeaters, redstone, piston, water bucket |
 
-Stretch (v1.1): a "one button toggles the door" upgrade to #3, which teaches memory (T flip-flop).
+Stretch (after v1): a "one button toggles the door" upgrade to #3, which teaches memory (T flip-flop), and hoppers to collect #4's sugar cane.
 
 ## Player flow
 
@@ -82,7 +82,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 3. HUD line, concept cards, handbook. ✅ Done (0.2.0). R opens the build picker; concept cards show the first time a step uses a concept; the handbook lists every concept met so far. Learned concepts and finished builds are saved in `config/redstonetutor/progress.json` (per install, not per world: what you've learned carries across worlds). `/redstonetutor reset` clears it.
 4. "Does it work?" checks. ✅ Done (0.3.0). When every block is placed the steps freeze (working redstone moves blocks around) and the checks start. A check with a `trigger` waits for it to switch on (e.g. button powered), then expects the result (door open) within `timeout_ticks`; a miss shows the `hint` and you can try again. Checks without a trigger just wait for the result. Passing them all marks the build finished.
 5. Materials list. ✅ Done (0.4.0). The picker lists each item with have/need (green when you have enough); while building in survival the HUD lists what you're still missing. Creative skips the counts.
-6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
+6. Author the 4 builds; a game test builds each one in a test world and runs its checks. ✅ Done (0.5.0). The game test places every block straight from each build's JSON, then pulls levers, presses buttons and stands on plates as the checks ask, so a broken circuit in the JSON fails CI.
 7. Stable release: v1.0.0.
 
 ## Versioning
