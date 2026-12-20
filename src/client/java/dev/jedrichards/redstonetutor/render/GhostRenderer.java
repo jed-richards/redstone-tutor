@@ -25,18 +25,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 
-import dev.jedrichards.redstonetutor.session.GhostBlock;
-import dev.jedrichards.redstonetutor.session.GhostBuild;
+import dev.jedrichards.redstonetutor.content.BlockSpec;
+import dev.jedrichards.redstonetutor.session.ActiveBuild;
+import dev.jedrichards.redstonetutor.session.Session;
 
 /**
- * Draws the ghost build: each missing block as its real model plus a light-blue translucent
- * box and outline, so you can tell a torch from a repeater and still see it isn't real.
- * Blocks that are already placed correctly are skipped.
+ * Draws the ghost build up to the current step: each missing block as its real model plus a
+ * light-blue translucent box and outline, so you can tell a torch from a repeater and still see
+ * it isn't real. A block that's there but wrong (wrong block, or facing the wrong way) gets a red
+ * box. Blocks placed correctly are skipped; later steps stay hidden until you get to them.
  */
 public final class GhostRenderer {
 	private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
 	private static final int TINT = ARGB.colorFromFloat(0.25f, 0.4f, 0.8f, 1.0f);
 	private static final int OUTLINE = ARGB.colorFromFloat(0.9f, 0.4f, 0.8f, 1.0f);
+	private static final int WRONG_TINT = ARGB.colorFromFloat(0.35f, 1.0f, 0.2f, 0.2f);
+	private static final int WRONG_OUTLINE = ARGB.colorFromFloat(1.0f, 1.0f, 0.2f, 0.2f);
 	private static final Map<BlockState, BlockModelRenderState> MODELS = new HashMap<>();
 	private static BlockModelResolver resolver;
 
@@ -44,9 +48,9 @@ public final class GhostRenderer {
 	}
 
 	public static void collectSubmits(LevelSubmitContext context) {
-		BlockPos anchor = GhostBuild.anchor();
+		ActiveBuild build = Session.active();
 		Minecraft minecraft = Minecraft.getInstance();
-		if (anchor == null || minecraft.level == null) {
+		if (build == null || minecraft.level == null) {
 			return;
 		}
 
@@ -57,33 +61,43 @@ public final class GhostRenderer {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		PoseStack poseStack = context.poseStack();
 		SubmitNodeCollector collector = context.submitNodeCollector();
+		int lastStep = Math.min(Session.step(), build.spec().steps().size() - 1);
 
-		for (GhostBlock ghost : GhostBuild.blocks()) {
-			BlockPos pos = anchor.offset(ghost.offset());
-			if (minecraft.level.getBlockState(pos).is(ghost.state().getBlock())) {
-				continue;
+		for (int i = 0; i <= lastStep; i++) {
+			for (BlockSpec block : build.spec().steps().get(i).blocks()) {
+				ActiveBuild.Status status = build.status(minecraft.level, block);
+				if (status == ActiveBuild.Status.PLACED) {
+					continue;
+				}
+				boolean wrong = status == ActiveBuild.Status.WRONG;
+				BlockPos pos = build.worldPos(block);
+				BlockState state = build.expectedState(block);
+
+				poseStack.pushPose();
+				poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+
+				if (!wrong) {
+					// Drawing the model inside the wrong block would just z-fight with it.
+					BlockModelRenderState model = MODELS.computeIfAbsent(state, s -> {
+						BlockModelRenderState renderState = new BlockModelRenderState();
+						resolver.update(renderState, s, DISPLAY_CONTEXT);
+						return renderState;
+					});
+					model.submit(poseStack, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+				}
+
+				VoxelShape shape = wrong ? Shapes.block() : state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+				if (shape.isEmpty()) {
+					shape = Shapes.block();
+				}
+				AABB box = shape.bounds().inflate(0.005);
+				int tint = wrong ? WRONG_TINT : TINT;
+				collector.submitCustomGeometry(poseStack, RenderTypes.debugFilledBox(),
+						(pose, buffer) -> drawFilledBox(pose, buffer, box, tint));
+				collector.submitShapeOutline(poseStack, shape, RenderTypes.linesDepthBias(), wrong ? WRONG_OUTLINE : OUTLINE, 2.0f, true);
+
+				poseStack.popPose();
 			}
-
-			poseStack.pushPose();
-			poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-
-			BlockModelRenderState model = MODELS.computeIfAbsent(ghost.state(), state -> {
-				BlockModelRenderState renderState = new BlockModelRenderState();
-				resolver.update(renderState, state, DISPLAY_CONTEXT);
-				return renderState;
-			});
-			model.submit(poseStack, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-
-			VoxelShape shape = ghost.state().getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-			if (shape.isEmpty()) {
-				shape = Shapes.block();
-			}
-			AABB box = shape.bounds().inflate(0.005);
-			collector.submitCustomGeometry(poseStack, RenderTypes.debugFilledBox(),
-					(pose, buffer) -> drawFilledBox(pose, buffer, box, TINT));
-			collector.submitShapeOutline(poseStack, shape, RenderTypes.linesDepthBias(), OUTLINE, 2.0f, true);
-
-			poseStack.popPose();
 		}
 	}
 

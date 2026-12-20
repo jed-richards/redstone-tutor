@@ -1,0 +1,48 @@
+{
+	"title": "Iron door: plate outside, button inside",
+	"tier": "overworld",
+	"steps": [
+		{
+			"text": "Place an iron door",
+			"concept": "redstone_outputs",
+			"blocks": [
+				{ "pos": [0, 0, 0], "block": "minecraft:iron_door", "props": { "half": "lower", "facing": "south" }, "match": ["half"] },
+				{ "pos": [0, 1, 0], "block": "minecraft:iron_door", "props": { "half": "upper", "facing": "south" }, "match": ["half"] }
+			]
+		},
+		{
+			"text": "Put a stone pressure plate on the outside",
+			"concept": "power_sources",
+			"blocks": [
+				{ "pos": [0, 0, -1], "block": "minecraft:stone_pressure_plate" }
+			]
+		},
+		{
+			"text": "Run redstone dust from the door, inside",
+			"concept": "redstone_dust",
+			"blocks": [
+				{ "pos": [0, 0, 1], "block": "minecraft:redstone_wire" },
+				{ "pos": [0, 0, 2], "block": "minecraft:redstone_wire" }
+			]
+		},
+		{
+			"text": "Put a button on the floor at the end of the dust",
+			"concept": "or_gate",
+			"blocks": [
+				{ "pos": [0, 0, 3], "block": "minecraft:stone_button", "props": { "face": "floor", "facing": "north" }, "match": ["face"] }
+			]
+		}
+	],
+	"checks": [
+		{
+			"text": "Press the button",
+			"expect": [ { "pos": [0, 0, 0], "props": { "open": "true" } } ],
+			"timeout_ticks": 40
+		},
+		{
+			"text": "Step on the pressure plate",
+			"expect": [ { "pos": [0, 0, 0], "props": { "open": "true" } } ],
+			"timeout_ticks": 40
+		}
+	]
+}
