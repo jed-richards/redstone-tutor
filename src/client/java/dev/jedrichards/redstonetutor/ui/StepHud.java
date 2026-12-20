@@ -5,48 +5,96 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
+import dev.jedrichards.redstonetutor.content.CheckSpec;
 import dev.jedrichards.redstonetutor.content.StepSpec;
 import dev.jedrichards.redstonetutor.session.ActiveBuild;
+import dev.jedrichards.redstonetutor.session.CheckRunner;
 import dev.jedrichards.redstonetutor.session.Session;
 
-/** A small box in the top-left: the build's name and what to place next. Polished in milestone 3. */
+/** The box in the top-left: the build's name and what to do next (a step or a check). */
 public final class StepHud {
 	private static final int PADDING = 4;
+	private static final int MAX_WIDTH = 240;
 	private static final int BACKGROUND = 0xA0000000;
 	private static final int TITLE = 0xFFFF5555;
 	private static final int TEXT = 0xFFFFFFFF;
-	private static final int DONE = 0xFF55FF55;
+	private static final int GOOD = 0xFF55FF55;
+	private static final int BAD = 0xFFFF7070;
+	private static final int DIM = 0xFFA0A0A0;
+
+	private record Line(String text, int color) {
+	}
 
 	private StepHud() {
 	}
 
 	public static void extractHud(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
-		ActiveBuild build = Session.active();
 		if (minecraft.gui.screen() != null) {
 			return;
 		}
+		ActiveBuild build = Session.active();
 		if (build == null) {
 			ConceptCard.extract(graphics, 4, 4);
 			return;
 		}
 		Font font = minecraft.font;
-		List<StepSpec> steps = build.spec().steps();
-		int step = Session.step();
+		List<Line> lines = new java.util.ArrayList<>();
+		lines.add(new Line(build.spec().title(), TITLE));
 
-		String title = build.spec().title();
-		String line = step < steps.size()
-				? "Step " + (step + 1) + "/" + steps.size() + ": " + steps.get(step).text()
-				: "All placed! Next: check it works.";
+		switch (Session.phase()) {
+			case BUILDING -> {
+				List<StepSpec> steps = build.spec().steps();
+				int step = Math.min(Session.step(), steps.size() - 1);
+				lines.add(new Line("Step " + (step + 1) + "/" + steps.size() + ": " + steps.get(step).text(), TEXT));
+				lines.addAll(extraBuildingLines());
+			}
+			case CHECKING -> {
+				CheckRunner runner = Session.checks();
+				List<CheckSpec> checks = build.spec().checks();
+				CheckSpec check = checks.get(runner.index());
+				if (runner.justPassed()) {
+					lines.add(new Line("✔ That works!", GOOD));
+				}
+				lines.add(new Line("Does it work? " + (runner.index() + 1) + "/" + checks.size() + ": " + check.text(), TEXT));
+				if (runner.failed()) {
+					lines.add(new Line("✘ Nothing happened. " + check.hint(), BAD));
+				}
+			}
+			case DONE -> {
+				lines.add(new Line("✔ Built and working! Press G to hide this.", GOOD));
+				lines.add(new Line("Press R to pick the next build.", DIM));
+			}
+		}
 
-		int width = Math.max(font.width(title), font.width(line)) + PADDING * 2;
-		int height = font.lineHeight * 2 + PADDING * 3;
+		// Wrap long lines so the box doesn't run across the screen.
+		List<FormattedCharSequence> wrapped = new java.util.ArrayList<>();
+		List<Integer> colors = new java.util.ArrayList<>();
+		int width = 0;
+		for (Line line : lines) {
+			for (FormattedCharSequence part : font.split(Component.literal(line.text()), MAX_WIDTH)) {
+				wrapped.add(part);
+				colors.add(line.color());
+				width = Math.max(width, font.width(part));
+			}
+		}
 		int x = 4;
 		int y = 4;
-		graphics.fill(x, y, x + width, y + height, BACKGROUND);
-		graphics.text(font, title, x + PADDING, y + PADDING, TITLE);
-		graphics.text(font, line, x + PADDING, y + PADDING * 2 + font.lineHeight, step < steps.size() ? TEXT : DONE);
+		int height = PADDING * 2 + wrapped.size() * (font.lineHeight + 2) - 2;
+		graphics.fill(x, y, x + width + PADDING * 2, y + height, BACKGROUND);
+		int lineY = y + PADDING;
+		for (int i = 0; i < wrapped.size(); i++) {
+			graphics.text(font, wrapped.get(i), x + PADDING, lineY, colors.get(i));
+			lineY += font.lineHeight + 2;
+		}
 		ConceptCard.extract(graphics, x, y + height + 4);
+	}
+
+	/** Extra lines while building (the materials you're missing, added in milestone 5). */
+	private static List<Line> extraBuildingLines() {
+		return List.of();
 	}
 }

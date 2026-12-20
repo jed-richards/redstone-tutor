@@ -101,6 +101,19 @@
 	"checks": [
 		{
 			"text": "Press the button",
+			"hint": "Is the dust running straight into the door?",
+			"trigger": [
+				{
+					"pos": [
+						0,
+						0,
+						3
+					],
+					"props": {
+						"powered": "true"
+					}
+				}
+			],
 			"expect": [
 				{
 					"pos": [
@@ -113,10 +126,23 @@
 					}
 				}
 			],
-			"timeout_ticks": 40
+			"timeout_ticks": 20
 		},
 		{
 			"text": "Step on the pressure plate",
+			"hint": "The plate has to be right in front of the door.",
+			"trigger": [
+				{
+					"pos": [
+						0,
+						0,
+						-1
+					],
+					"props": {
+						"powered": "true"
+					}
+				}
+			],
 			"expect": [
 				{
 					"pos": [
@@ -129,7 +155,7 @@
 					}
 				}
 			],
-			"timeout_ticks": 40
+			"timeout_ticks": 20
 		}
 	]
 }

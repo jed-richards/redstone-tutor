@@ -55,8 +55,10 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
   "checks": [
     {
       "text": "Step on the pressure plate",
+      "hint": "The plate has to be right in front of the door.",
+      "trigger": [ { "pos": [0, 0, -1], "props": { "powered": "true" } } ],
       "expect": [ { "pos": [0, 0, 0], "props": { "open": "true" } } ],
-      "timeout_ticks": 60
+      "timeout_ticks": 20
     }
   ]
 }
@@ -78,7 +80,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 1. **Spike: ghost blocks** ✅ Done. `LevelRenderEvents.COLLECT_SUBMITS` + the real block model (`BlockModelResolver` → `BlockModelRenderState.submit`) + a tinted `debugFilledBox` and outline. Works with and without improved transparency; outlines must use an OIT-capable render type (`linesDepthBias`, not `lines`, which crashes under OIT). Known gap: unpowered dust is hard to see, so it relies on the tinted box.
 2. Content loader + anchor/rotation + step progression. ✅ Done. Builds load from JSON with a resource reload listener (F3+T reloads them). G places the selected build facing your way; only the current step's ghosts show (plus any earlier blocks that got broken), and wrong blocks get a red box. `/redstonetutor list | pick <build> | stop` stands in for the picker until milestone 3. First build: `button_plate_door`.
 3. HUD line, concept cards, handbook. ✅ Done (0.2.0). R opens the build picker; concept cards show the first time a step uses a concept; the handbook lists every concept met so far. Learned concepts and finished builds are saved in `config/redstonetutor/progress.json` (per install, not per world: what you've learned carries across worlds). `/redstonetutor reset` clears it.
-4. "Does it work?" checks.
+4. "Does it work?" checks. ✅ Done (0.3.0). When every block is placed the steps freeze (working redstone moves blocks around) and the checks start. A check with a `trigger` waits for it to switch on (e.g. button powered), then expects the result (door open) within `timeout_ticks`; a miss shows the `hint` and you can try again. Checks without a trigger just wait for the result. Passing them all marks the build finished.
 5. Materials list (later: hand off to Craft Tracker's sidebar).
 6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
 7. Stable release: v1.0.0.

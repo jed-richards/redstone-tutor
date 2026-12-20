@@ -50,7 +50,7 @@ public final class GhostRenderer {
 	public static void collectSubmits(LevelSubmitContext context) {
 		ActiveBuild build = Session.active();
 		Minecraft minecraft = Minecraft.getInstance();
-		if (build == null || minecraft.level == null) {
+		if (build == null || minecraft.level == null || Session.phase() != Session.Phase.BUILDING) {
 			return;
 		}
 

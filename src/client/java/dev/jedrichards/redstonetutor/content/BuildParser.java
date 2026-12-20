@@ -90,14 +90,30 @@ public final class BuildParser {
 
 	private static CheckSpec parseCheck(JsonObject json, String where) {
 		String text = string(json, "text", where);
-		List<CheckSpec.Expect> expect = new ArrayList<>();
-		JsonArray expectJson = array(json, "expect", where);
-		for (int i = 0; i < expectJson.size(); i++) {
-			JsonObject e = expectJson.get(i).getAsJsonObject();
-			expect.add(new CheckSpec.Expect(pos(e, where + ".expect[" + i + "]"), Map.copyOf(props(e, where))));
+		String hint = json.has("hint") ? string(json, "hint", where) : "";
+		List<CheckSpec.Expect> triggers = json.has("trigger") ? parseExpects(array(json, "trigger", where), where + ".trigger") : List.of();
+		List<CheckSpec.Expect> expect = parseExpects(array(json, "expect", where), where + ".expect");
+		if (expect.isEmpty()) {
+			throw new IllegalArgumentException(where + ".expect: a check needs at least one expectation");
 		}
 		int timeout = json.has("timeout_ticks") ? json.get("timeout_ticks").getAsInt() : 60;
-		return new CheckSpec(text, List.copyOf(expect), timeout);
+		return new CheckSpec(text, hint, triggers, expect, timeout);
+	}
+
+	private static List<CheckSpec.Expect> parseExpects(JsonArray array, String where) {
+		List<CheckSpec.Expect> expects = new ArrayList<>();
+		for (int i = 0; i < array.size(); i++) {
+			JsonObject e = array.get(i).getAsJsonObject();
+			String at = where + "[" + i + "]";
+			Block block = null;
+			if (e.has("block")) {
+				String blockId = string(e, "block", at);
+				block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(blockId))
+						.orElseThrow(() -> new IllegalArgumentException(at + ".block: unknown block " + blockId));
+			}
+			expects.add(new CheckSpec.Expect(pos(e, at), block, Map.copyOf(props(e, at))));
+		}
+		return List.copyOf(expects);
 	}
 
 	private static <T extends Comparable<T>> BlockState withProperty(BlockState state, String name, String value, String where) {

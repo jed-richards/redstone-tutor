@@ -5,19 +5,26 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 
 import dev.jedrichards.redstonetutor.content.BuildSpec;
 import dev.jedrichards.redstonetutor.content.Builds;
+import dev.jedrichards.redstonetutor.progress.Progress;
 import dev.jedrichards.redstonetutor.ui.ConceptCard;
 
 /**
  * What the player is doing right now: which build is selected and, once placed, where it is and
- * which step they're on. In memory; learned concepts and finished builds are saved by
- * {@link dev.jedrichards.redstonetutor.progress.Progress}.
+ * how far along it is. A placed build goes BUILDING (steps) → CHECKING ("does it work?") → DONE.
+ * Once every block is in, steps freeze, because working redstone moves things around (pistons,
+ * doors) and that shouldn't count as "unbuilt".
  */
 public final class Session {
+	public enum Phase { BUILDING, CHECKING, DONE }
+
 	private static @Nullable String selectedId;
 	private static @Nullable ActiveBuild active;
+	private static Phase phase = Phase.BUILDING;
+	private static @Nullable CheckRunner checks;
 	private static int step;
 	private static int furthestStep = -1;
 
@@ -28,12 +35,20 @@ public final class Session {
 		return active;
 	}
 
-	/** The step index computed on the last tick; equals the step count when the build is done. */
+	public static Phase phase() {
+		return phase;
+	}
+
+	public static @Nullable CheckRunner checks() {
+		return checks;
+	}
+
+	/** The current step index; equals the step count once everything is placed. */
 	public static int step() {
 		return step;
 	}
 
-	/** The selected build, or the first one if nothing was picked yet. */
+	/** The selected build, or the first unfinished one (or the first one) if nothing was picked yet. */
 	public static @Nullable BuildSpec selected() {
 		if (selectedId != null) {
 			BuildSpec spec = Builds.get(selectedId);
@@ -41,7 +56,8 @@ public final class Session {
 				return spec;
 			}
 		}
-		return Builds.all().stream().findFirst().orElse(null);
+		return Builds.all().stream().filter(b -> !Progress.isFinished(b.id())).findFirst()
+				.orElse(Builds.all().stream().findFirst().orElse(null));
 	}
 
 	public static boolean select(String id) {
@@ -59,14 +75,15 @@ public final class Session {
 		if (spec == null) {
 			return null;
 		}
+		clear();
 		active = new ActiveBuild(spec, anchor, ActiveBuild.rotationFor(facing));
-		step = 0;
-		furthestStep = -1;
 		return active;
 	}
 
 	public static void clear() {
 		active = null;
+		phase = Phase.BUILDING;
+		checks = null;
 		step = 0;
 		furthestStep = -1;
 	}
@@ -84,13 +101,38 @@ public final class Session {
 		}
 		if (fresh != active.spec()) {
 			active = new ActiveBuild(fresh, active.anchor(), active.rotation());
+			if (checks != null) {
+				checks = new CheckRunner(active);
+			}
 		}
-		step = active.currentStep(client.level);
-		// Each new step may introduce a concept (only once: going back and forth doesn't re-show it).
-		while (furthestStep < step && furthestStep + 1 < fresh.steps().size()) {
-			furthestStep++;
-			if (furthestStep <= step) {
-				ConceptCard.offer(fresh.steps().get(furthestStep).concept());
+
+		switch (phase) {
+			case BUILDING -> {
+				step = active.currentStep(client.level);
+				// Each new step may introduce a concept (once: going back and forth doesn't re-show it).
+				while (furthestStep < step && furthestStep + 1 < fresh.steps().size()) {
+					furthestStep++;
+					ConceptCard.offer(fresh.steps().get(furthestStep).concept());
+				}
+				if (step >= fresh.steps().size()) {
+					phase = Phase.CHECKING;
+					checks = new CheckRunner(active);
+				}
+			}
+			case CHECKING -> {
+				checks.tick(client.level);
+				if (checks.isDone()) {
+					phase = Phase.DONE;
+					Progress.markFinished(fresh.id());
+					if (client.player != null) {
+						client.player.sendSystemMessage(Component.translatable("redstonetutor.done", fresh.title()));
+					}
+				}
+			}
+			case DONE -> {
+				if (checks != null) {
+					checks.tick(client.level);
+				}
 			}
 		}
 	}

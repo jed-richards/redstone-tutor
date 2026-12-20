@@ -9,5 +9,6 @@
 	"redstonetutor.handbook.open": "Handbook",
 	"redstonetutor.handbook.title": "Redstone handbook",
 	"redstonetutor.handbook.back": "Back",
-	"redstonetutor.handbook.empty": "Nothing here yet. Each build teaches a few ideas; they show up here as you meet them."
+	"redstonetutor.handbook.empty": "Nothing here yet. Each build teaches a few ideas; they show up here as you meet them.",
+	"redstonetutor.done": "Redstone Tutor: %s is built and working!"
 }
