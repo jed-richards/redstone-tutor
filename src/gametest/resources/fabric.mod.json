@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "redstonetutor-test",
+	"version": "1.0.0",
+	"name": "Redstone Tutor tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.jedrichards.redstonetutor.test.RedstoneTutorClientGameTest"]
+	}
+}
