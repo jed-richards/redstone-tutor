@@ -63,7 +63,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 ```
 
 - Positions are relative to the anchor, authored facing south, rotated with `BlockState.rotate`.
-- Placement matches block id + the props listed (so transient props like `powered` don't matter).
+- Placement matches block id + the props listed (so transient props like `powered` don't matter). An optional `"match": [...]` narrows that further, e.g. a door only needs `half` to match.
 - Materials list is derived from the blocks.
 
 ## Architecture (client source set)
@@ -76,7 +76,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 ## Build order
 
 1. **Spike: ghost blocks** ✅ Done. `LevelRenderEvents.COLLECT_SUBMITS` + the real block model (`BlockModelResolver` → `BlockModelRenderState.submit`) + a tinted `debugFilledBox` and outline. Works with and without improved transparency; outlines must use an OIT-capable render type (`linesDepthBias`, not `lines`, which crashes under OIT). Known gap: unpowered dust is hard to see, so it relies on the tinted box.
-2. Content loader + anchor/rotation + step progression.
+2. Content loader + anchor/rotation + step progression. ✅ Done. Builds load from JSON with a resource reload listener (F3+T reloads them). G places the selected build facing your way; only the current step's ghosts show (plus any earlier blocks that got broken), and wrong blocks get a red box. `/redstonetutor list | pick <build> | stop` stands in for the picker until milestone 3. First build: `button_plate_door`.
 3. HUD line, concept cards, handbook.
 4. "Does it work?" checks.
 5. Materials list (later: hand off to Craft Tracker's sidebar).
