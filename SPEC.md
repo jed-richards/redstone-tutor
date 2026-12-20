@@ -75,7 +75,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 
 ## Build order
 
-1. **Spike: ghost blocks** (riskiest — rendering changed a lot in 26.3/26.4). Hardcoded block list drawn translucent at an anchor; verify with headless game test screenshots. Fallback if it's painful: outline boxes + item icons.
+1. **Spike: ghost blocks** ✅ Done. `LevelRenderEvents.COLLECT_SUBMITS` + the real block model (`BlockModelResolver` → `BlockModelRenderState.submit`) + a tinted `debugFilledBox` and outline. Works with and without improved transparency; outlines must use an OIT-capable render type (`linesDepthBias`, not `lines`, which crashes under OIT). Known gap: unpowered dust is hard to see, so it relies on the tinted box.
 2. Content loader + anchor/rotation + step progression.
 3. HUD line, concept cards, handbook.
 4. "Does it work?" checks.
