@@ -83,7 +83,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 4. "Does it work?" checks. ✅ Done (0.3.0). When every block is placed the steps freeze (working redstone moves blocks around) and the checks start. A check with a `trigger` waits for it to switch on (e.g. button powered), then expects the result (door open) within `timeout_ticks`; a miss shows the `hint` and you can try again. Checks without a trigger just wait for the result. Passing them all marks the build finished.
 5. Materials list. ✅ Done (0.4.0). The picker lists each item with have/need (green when you have enough); while building in survival the HUD lists what you're still missing. Creative skips the counts.
 6. Author the 4 builds; a game test builds each one in a test world and runs its checks. ✅ Done (0.5.0). The game test places every block straight from each build's JSON, then pulls levers, presses buttons and stands on plates as the checks ask, so a broken circuit in the JSON fails CI.
-7. Stable release: v1.0.0.
+7. Stable release: v1.0.0. Ready to test: `gradle.properties` is at `1.0.0-dev` (never released). After testing in a real world (Prism and the official launcher, singleplayer and LAN), set it to `1.0.0` and push to release.
 
 ## Versioning
 
