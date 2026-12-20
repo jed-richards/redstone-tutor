@@ -24,7 +24,11 @@ public final class StepHud {
 	public static void extractHud(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ActiveBuild build = Session.active();
-		if (build == null || minecraft.gui.screen() != null) {
+		if (minecraft.gui.screen() != null) {
+			return;
+		}
+		if (build == null) {
+			ConceptCard.extract(graphics, 4, 4);
 			return;
 		}
 		Font font = minecraft.font;
@@ -43,5 +47,6 @@ public final class StepHud {
 		graphics.fill(x, y, x + width, y + height, BACKGROUND);
 		graphics.text(font, title, x + PADDING, y + PADDING, TITLE);
 		graphics.text(font, line, x + PADDING, y + PADDING * 2 + font.lineHeight, step < steps.size() ? TEXT : DONE);
+		ConceptCard.extract(graphics, x, y + height + 4);
 	}
 }

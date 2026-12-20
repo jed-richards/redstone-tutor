@@ -1,0 +1,7 @@
+{
+	"title": "Sticky pistons",
+	"order": 8,
+	"card": "A piston pushes the block in front of it when powered. A sticky piston also pulls it back when the power goes off.",
+	"body": "Pistons push up to 12 blocks when powered. Sticky pistons (a piston plus a slime ball) also pull the front block back when they lose power, which is what makes doors and hidden walls possible.\n\nPistons are outputs, so they turn on from anything that would turn on a door: a source next to them, a powered block next to them, or dust pointing into them.",
+	"expand": "Stack more sticky pistons for a taller or wider door. For a door that opens with a single button press instead of a lever, the signal has to stay on: that's memory (a T flip-flop), coming in a later build."
+}

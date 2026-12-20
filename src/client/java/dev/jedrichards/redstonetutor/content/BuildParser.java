@@ -28,6 +28,8 @@ public final class BuildParser {
 
 	public static BuildSpec parse(String id, JsonObject json) {
 		String title = string(json, "title");
+		String summary = json.has("summary") ? string(json, "summary") : "";
+		int order = json.has("order") ? json.get("order").getAsInt() : 100;
 		String tier = json.has("tier") ? string(json, "tier") : "overworld";
 
 		List<StepSpec> steps = new ArrayList<>();
@@ -47,7 +49,7 @@ public final class BuildParser {
 			}
 		}
 
-		return new BuildSpec(id, title, tier, List.copyOf(steps), List.copyOf(checks));
+		return new BuildSpec(id, title, summary, order, tier, List.copyOf(steps), List.copyOf(checks));
 	}
 
 	private static StepSpec parseStep(JsonObject json, String where) {

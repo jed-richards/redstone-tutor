@@ -1,0 +1,7 @@
+{
+	"title": "Inputs and outputs",
+	"order": 1,
+	"card": "Redstone is wires between inputs (buttons, levers, plates) and outputs (doors, lamps, pistons). An iron door is an output: it only opens when it gets power.",
+	"body": "Every redstone build is inputs, outputs, and something in between that decides when the output turns on.\n\nInputs make power: buttons (a short pulse), levers (on until flipped back), pressure plates (on while something stands on them). Outputs do something when powered: iron doors open, lamps light, pistons push.\n\nThink of it like a program: inputs are arguments, outputs are side effects, and the wiring in between is the function body.",
+	"expand": "Swap the output: the same button that opens a door can light a lamp or fire a piston. The input side doesn't care what it's driving."
+}

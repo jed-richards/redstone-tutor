@@ -1,5 +1,7 @@
 package dev.jedrichards.redstonetutor.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -10,6 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import dev.jedrichards.redstonetutor.content.BlockSpec;
 import dev.jedrichards.redstonetutor.content.Builds;
+import dev.jedrichards.redstonetutor.progress.Progress;
 import dev.jedrichards.redstonetutor.session.ActiveBuild;
 import dev.jedrichards.redstonetutor.session.Session;
 
@@ -44,6 +47,7 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 			context.waitTicks(200);
 
 			context.runOnClient(client -> {
+				Progress.reset();
 				Session.select(BUILD);
 				Session.place(new BlockPos(0, 100, 0), Direction.SOUTH);
 			});
@@ -66,6 +70,7 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 			server.runCommand("/setblock 0 100 -1 minecraft:stone_pressure_plate");
 			context.waitTicks(5);
 			assertStep(context, 2);
+			context.takeScreenshot("3b-concept-card");
 
 			server.runCommand("/setblock 0 100 1 minecraft:redstone_wire");
 			server.runCommand("/setblock 0 100 2 minecraft:redstone_wire");
@@ -99,6 +104,19 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("6-rotated-east");
 
 			context.runOnClient(client -> Session.clear());
+
+			// Picker (R) and handbook.
+			context.getInput().pressKey(InputConstants.KEY_R);
+			context.waitFor(client -> client.gui.screen() != null, 100);
+			context.waitTicks(5);
+			context.takeScreenshot("7-picker");
+			context.clickScreenButton("redstonetutor.handbook.open");
+			context.waitTicks(5);
+			context.takeScreenshot("8-handbook");
+			context.clickScreenButton("redstonetutor.handbook.back");
+			context.waitTicks(2);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitTicks(2);
 		}
 	}
 

@@ -1,0 +1,7 @@
+{
+	"title": "Powering through blocks",
+	"order": 3,
+	"card": "A button powers the block it's stuck to, and that block powers things next to it. That's how a button on the wall opens the door beside it.",
+	"body": "Solid blocks act like a junction box. When a button, lever or torch is attached to a block, that block becomes strongly powered, and it passes power to anything touching it: doors, lamps, pistons and dust.\n\nDust running into a block only weakly powers it. A weakly powered block still turns on doors and lamps next to it, but it won't pass power on to more dust.",
+	"expand": "Hide wiring behind a wall: put the button on one side of a block and the door, piston or dust on the other side. The block carries the signal through."
+}

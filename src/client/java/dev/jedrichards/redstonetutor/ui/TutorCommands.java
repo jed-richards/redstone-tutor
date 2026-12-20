@@ -13,11 +13,12 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
 import dev.jedrichards.redstonetutor.content.BuildSpec;
 import dev.jedrichards.redstonetutor.content.Builds;
+import dev.jedrichards.redstonetutor.progress.Progress;
 import dev.jedrichards.redstonetutor.session.Session;
 
 /**
- * {@code /redstonetutor list | pick <build> | stop}. A stand-in for the build picker screen
- * (milestone 3); also handy for testing. Client-side, so it works on any server.
+ * {@code /redstonetutor list | pick <build> | stop | reset}. The picker screen (R) is the main
+ * way to choose a build; these are handy for testing and for resetting progress. Client-side, so it works on any server.
  */
 public final class TutorCommands {
 	private TutorCommands() {
@@ -47,6 +48,11 @@ public final class TutorCommands {
 								})))
 				.then(literal("stop").executes(context -> {
 					Session.clear();
+					return 1;
+				}))
+				.then(literal("reset").executes(context -> {
+					Progress.reset();
+					context.getSource().sendFeedback(Component.literal("Redstone Tutor progress reset."));
 					return 1;
 				})));
 	}

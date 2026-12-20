@@ -8,15 +8,18 @@ import net.minecraft.core.Direction;
 
 import dev.jedrichards.redstonetutor.content.BuildSpec;
 import dev.jedrichards.redstonetutor.content.Builds;
+import dev.jedrichards.redstonetutor.ui.ConceptCard;
 
 /**
  * What the player is doing right now: which build is selected and, once placed, where it is and
- * which step they're on. Client-only and in memory for now (saving progress comes later).
+ * which step they're on. In memory; learned concepts and finished builds are saved by
+ * {@link dev.jedrichards.redstonetutor.progress.Progress}.
  */
 public final class Session {
 	private static @Nullable String selectedId;
 	private static @Nullable ActiveBuild active;
 	private static int step;
+	private static int furthestStep = -1;
 
 	private Session() {
 	}
@@ -58,15 +61,18 @@ public final class Session {
 		}
 		active = new ActiveBuild(spec, anchor, ActiveBuild.rotationFor(facing));
 		step = 0;
+		furthestStep = -1;
 		return active;
 	}
 
 	public static void clear() {
 		active = null;
 		step = 0;
+		furthestStep = -1;
 	}
 
 	public static void tick(Minecraft client) {
+		ConceptCard.tick();
 		if (active == null || client.level == null) {
 			return;
 		}
@@ -80,5 +86,12 @@ public final class Session {
 			active = new ActiveBuild(fresh, active.anchor(), active.rotation());
 		}
 		step = active.currentStep(client.level);
+		// Each new step may introduce a concept (only once: going back and forth doesn't re-show it).
+		while (furthestStep < step && furthestStep + 1 < fresh.steps().size()) {
+			furthestStep++;
+			if (furthestStep <= step) {
+				ConceptCard.offer(fresh.steps().get(furthestStep).concept());
+			}
+		}
 	}
 }

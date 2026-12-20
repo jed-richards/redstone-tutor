@@ -1,4 +1,13 @@
 {
 	"key.category.redstonetutor.main": "Redstone Tutor",
-	"key.redstonetutor.place_ghost": "Place / clear ghost build"
+	"key.redstonetutor.place_ghost": "Place / clear build",
+	"key.redstonetutor.open_picker": "Open build picker",
+	"redstonetutor.picker.title": "Redstone Tutor: pick a build",
+	"redstonetutor.picker.build": "Build this",
+	"redstonetutor.picker.none": "No builds loaded.",
+	"redstonetutor.picker.placed_hint": "%s: look at the ground where it should go and press G.",
+	"redstonetutor.handbook.open": "Handbook",
+	"redstonetutor.handbook.title": "Redstone handbook",
+	"redstonetutor.handbook.back": "Back",
+	"redstonetutor.handbook.empty": "Nothing here yet. Each build teaches a few ideas; they show up here as you meet them."
 }

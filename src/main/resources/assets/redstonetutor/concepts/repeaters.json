@@ -1,0 +1,7 @@
+{
+	"title": "Repeaters",
+	"order": 9,
+	"card": "A repeater is a one-way buffer: it boosts the signal back to 15, only lets it through in one direction, and adds a delay you can set (1 to 4 ticks).",
+	"body": "Repeaters do three jobs:\n\n1. Boost: whatever comes in, 15 comes out.\n2. Diode: power only flows from back to front.\n3. Delay: right-click to set 1 to 4 redstone ticks (0.1 s each).\n\nThe little torches on top show the delay setting. The arrow on top points the way power flows.",
+	"expand": "Use repeaters for timing: a chain of them makes a slow fuse. Power going into the side of a repeater from another repeater locks it, which is a simple form of memory."
+}

@@ -1,0 +1,7 @@
+{
+	"title": "Clocks",
+	"order": 10,
+	"card": "A torch that feeds its own block through a delay keeps flipping itself on and off. That's a clock: a signal that pulses forever.",
+	"body": "A clock is a loop with a NOT gate in it. The torch turns on, the signal runs around the loop through the repeaters, powers the torch's block, and the torch turns off. Then the loop goes dark, the block loses power, and the torch turns back on. Repeat forever.\n\nIt's a ring oscillator, the same trick electronics uses: an odd number of inverters in a loop can't settle, so it oscillates.\n\nThe repeater delays set how fast it ticks. Too fast and the torch burns out, so keep some delay in the loop.",
+	"expand": "Slow it down by adding more repeaters or turning up their delay. Add a lever that powers the clock block to pause it: a powered block keeps the torch off, which stops the loop."
+}

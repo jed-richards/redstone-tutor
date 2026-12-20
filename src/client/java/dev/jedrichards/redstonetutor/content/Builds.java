@@ -1,7 +1,8 @@
 package dev.jedrichards.redstonetutor.content;
 
 import java.io.Reader;
-import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -28,8 +29,11 @@ public final class Builds {
 	private Builds() {
 	}
 
-	public static Collection<BuildSpec> all() {
-		return builds.values();
+	/** All builds in the order they're meant to be done ({@code "order"}, then id). */
+	public static List<BuildSpec> all() {
+		return builds.values().stream()
+				.sorted(Comparator.comparingInt(BuildSpec::order).thenComparing(BuildSpec::id))
+				.toList();
 	}
 
 	public static @Nullable BuildSpec get(String id) {

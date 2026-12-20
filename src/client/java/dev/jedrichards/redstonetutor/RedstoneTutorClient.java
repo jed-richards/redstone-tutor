@@ -21,9 +21,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 
 import dev.jedrichards.redstonetutor.content.Builds;
+import dev.jedrichards.redstonetutor.content.Concepts;
 import dev.jedrichards.redstonetutor.render.GhostRenderer;
 import dev.jedrichards.redstonetutor.session.ActiveBuild;
 import dev.jedrichards.redstonetutor.session.Session;
+import dev.jedrichards.redstonetutor.ui.BuildPickerScreen;
 import dev.jedrichards.redstonetutor.ui.StepHud;
 import dev.jedrichards.redstonetutor.ui.TutorCommands;
 
@@ -37,10 +39,14 @@ public class RedstoneTutorClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(id("builds"), new Builds.ReloadListener());
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(id("concepts"), new Concepts.ReloadListener());
 
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		KeyMapping placeGhost = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.redstonetutor.place_ghost", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, category),
+				KeyMappingContext.IN_GAME);
+		KeyMapping openPicker = KeyMappingHelper.registerKeyMapping(
+				new KeyMapping("key.redstonetutor.open_picker", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category),
 				KeyMappingContext.IN_GAME);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -53,6 +59,11 @@ public class RedstoneTutorClient implements ClientModInitializer {
 					if (placed == null) {
 						client.player.sendSystemMessage(Component.literal("Redstone Tutor: no builds loaded"));
 					}
+				}
+			}
+			while (openPicker.consumeClick()) {
+				if (client.player != null) {
+					client.gui.setScreen(new BuildPickerScreen());
 				}
 			}
 			Session.tick(client);

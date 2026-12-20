@@ -30,9 +30,9 @@ Stretch (v1.1): a "one button toggles the door" upgrade to #3, which teaches mem
 2. Look at a block and press the place key → ghost build appears at that spot, rotated to the way you're facing. Move/rotate/cancel with keys.
 3. Steps: only the current step's ghost blocks show. A HUD line says what to place; when you place it correctly the step completes and a short **concept card** pops up the first time a concept appears ("This torch is a NOT gate…").
 4. **"Does it work?"** check: the HUD asks you to do something (step on the plate) and watches for the expected result (door opens). Pass/fail with a hint on fail.
-5. **Handbook** screen: every concept seen so far, with a small diagram and an "expand it" note (e.g. 3-input AND).
+5. **Handbook** screen: every concept seen so far, with the full explanation and an "expand it" note (e.g. 3-input AND). Diagrams are a later idea.
 
-Progress (finished builds, seen concepts) is saved per world in the client config folder.
+Progress (finished builds, seen concepts) is saved in the client config folder, shared across worlds.
 
 ## Content format (data, not code)
 
@@ -77,7 +77,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 
 1. **Spike: ghost blocks** ✅ Done. `LevelRenderEvents.COLLECT_SUBMITS` + the real block model (`BlockModelResolver` → `BlockModelRenderState.submit`) + a tinted `debugFilledBox` and outline. Works with and without improved transparency; outlines must use an OIT-capable render type (`linesDepthBias`, not `lines`, which crashes under OIT). Known gap: unpowered dust is hard to see, so it relies on the tinted box.
 2. Content loader + anchor/rotation + step progression. ✅ Done. Builds load from JSON with a resource reload listener (F3+T reloads them). G places the selected build facing your way; only the current step's ghosts show (plus any earlier blocks that got broken), and wrong blocks get a red box. `/redstonetutor list | pick <build> | stop` stands in for the picker until milestone 3. First build: `button_plate_door`.
-3. HUD line, concept cards, handbook.
+3. HUD line, concept cards, handbook. ✅ Done (0.2.0). R opens the build picker; concept cards show the first time a step uses a concept; the handbook lists every concept met so far. Learned concepts and finished builds are saved in `config/redstonetutor/progress.json` (per install, not per world: what you've learned carries across worlds). `/redstonetutor reset` clears it.
 4. "Does it work?" checks.
 5. Materials list (later: hand off to Craft Tracker's sidebar).
 6. Author the 4 builds; a game test builds each one in a test world and runs its checks.
