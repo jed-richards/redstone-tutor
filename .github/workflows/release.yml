@@ -1,7 +1,8 @@
 name: Release
 
 # Publishes a GitHub Release (with the mod jar attached) whenever main has a version in
-# gradle.properties that hasn't been released yet. To release: bump version=, commit, push.
+# gradle.properties that hasn't been released yet. Versions ending in -dev are never released.
+# To release: set version= to a plain version (e.g. 0.1.0), commit, push.
 on:
   push:
     branches: [main]
@@ -23,7 +24,10 @@ jobs:
         run: |
           version=$(grep '^version=' gradle.properties | cut -d= -f2)
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
-          if gh release view "v$version" > /dev/null 2>&1; then
+          if [[ "$version" == *-dev ]]; then
+            echo "$version is a development version, not releasing."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          elif gh release view "v$version" > /dev/null 2>&1; then
             echo "v$version is already released, nothing to do."
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
