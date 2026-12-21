@@ -1,7 +1,7 @@
 {
 	"title": "NOT: the torch inverter",
 	"order": 6,
-	"card": "A redstone torch on the side of a block is a NOT gate: it's on when the block has no power, and turns off when the block gets power.",
+	"card": "A torch turns off when its block gets power: a NOT gate.",
 	"body": "Redstone torches are always on until the block they're attached to gets powered. Then they turn off. That makes a torch an inverter, a NOT gate: input on means output off, and the other way around.\n\nTruth table: block off = torch on, block on = torch off.\n\nThis is the most important part in redstone. Combined with OR (just joining wires), NOT lets you build every other gate.",
 	"expand": "Chain two torches (torch on block, that torch powers another block with a torch) and you get NOT NOT, which is a buffer: same signal, slightly delayed."
 }

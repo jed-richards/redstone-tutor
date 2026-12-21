@@ -45,17 +45,24 @@ public record ActiveBuild(BuildSpec spec, BlockPos anchor, Rotation rotation) {
 	public Status status(BlockGetter level, BlockSpec block) {
 		BlockState actual = level.getBlockState(worldPos(block));
 		BlockState expected = expectedState(block);
-		if (!actual.is(expected.getBlock())) {
+		if (!block.accepts(actual)) {
 			// Air, grass, snow layers and the like are just "not built yet".
 			return actual.isAir() || actual.canBeReplaced() ? Status.MISSING : Status.WRONG;
 		}
 		for (String name : block.matchProps()) {
-			Property<?> property = expected.getBlock().getStateDefinition().getProperty(name);
-			if (property != null && !actual.getValue(property).equals(expected.getValue(property))) {
+			Property<?> expectedProperty = expected.getBlock().getStateDefinition().getProperty(name);
+			Property<?> actualProperty = actual.getBlock().getStateDefinition().getProperty(name);
+			// An accepted alternative may not have the property at all (a plank has no facing); that's fine.
+			if (expectedProperty != null && actualProperty != null
+					&& !valueName(actual, actualProperty).equals(valueName(expected, expectedProperty))) {
 				return Status.WRONG;
 			}
 		}
 		return Status.PLACED;
+	}
+
+	private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> property) {
+		return property.getName(state.getValue(property));
 	}
 
 	public boolean isComplete(BlockGetter level, StepSpec step) {

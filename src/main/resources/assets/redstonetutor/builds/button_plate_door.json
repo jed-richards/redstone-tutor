@@ -2,7 +2,7 @@
 	"title": "Plate & button door",
 	"order": 1,
 	"tier": "overworld",
-	"summary": "An iron door in a wall: step on a plate outside to open it, press a button inside. Your first look at inputs, outputs, powering through blocks, and OR.",
+	"summary": "An iron door: plate outside, button inside.",
 	"steps": [
 		{
 			"text": "Place an iron door (stand outside, facing in)",
@@ -41,7 +41,7 @@
 			]
 		},
 		{
-			"text": "Build a wall on both sides of the door",
+			"text": "Build a wall on both sides of the door (any solid block)",
 			"concept": "powered_blocks",
 			"blocks": [
 				{
@@ -50,7 +50,11 @@
 						0,
 						0
 					],
-					"block": "minecraft:stone_bricks"
+					"block": "minecraft:stone_bricks",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -58,7 +62,11 @@
 						1,
 						0
 					],
-					"block": "minecraft:stone_bricks"
+					"block": "minecraft:stone_bricks",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -66,7 +74,11 @@
 						0,
 						0
 					],
-					"block": "minecraft:stone_bricks"
+					"block": "minecraft:stone_bricks",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -74,12 +86,16 @@
 						1,
 						0
 					],
-					"block": "minecraft:stone_bricks"
+					"block": "minecraft:stone_bricks",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				}
 			]
 		},
 		{
-			"text": "Put a stone pressure plate outside, in front of the door",
+			"text": "Put a pressure plate (any kind) outside the door",
 			"concept": "power_sources",
 			"blocks": [
 				{
@@ -88,12 +104,15 @@
 						0,
 						-1
 					],
-					"block": "minecraft:stone_pressure_plate"
+					"block": "minecraft:stone_pressure_plate",
+					"accept": [
+						"#minecraft:pressure_plates"
+					]
 				}
 			]
 		},
 		{
-			"text": "Put a button on the inside of the wall, next to the door",
+			"text": "Put a button (any kind) on the inside wall, next to the door",
 			"concept": "or_gate",
 			"blocks": [
 				{
@@ -110,6 +129,9 @@
 					"match": [
 						"face",
 						"facing"
+					],
+					"accept": [
+						"#minecraft:buttons"
 					]
 				}
 			]

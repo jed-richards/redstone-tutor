@@ -2,7 +2,7 @@
 	"title": "Combination lock door",
 	"order": 2,
 	"tier": "overworld",
-	"summary": "An iron door that only opens when lever A is on and lever B is off. Built from torches (NOT) and dust (OR): your first logic circuit.",
+	"summary": "An iron door that opens only for lever A on, B off.",
 	"steps": [
 		{
 			"text": "Place an iron door",
@@ -40,7 +40,7 @@
 			]
 		},
 		{
-			"text": "Place two blocks with a lever on top of each: A on the right, B on the left",
+			"text": "Two solid blocks with a lever on each: A on the right, B on the left",
 			"blocks": [
 				{
 					"pos": [
@@ -48,7 +48,11 @@
 						0,
 						-3
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -71,7 +75,11 @@
 						0,
 						-3
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -133,7 +141,7 @@
 			]
 		},
 		{
-			"text": "Add a block at the end of the dust, a torch on its far side, and dust from the torch to the door",
+			"text": "A solid block at the end of the dust, a torch on its far side, dust to the door",
 			"concept": "and_gate",
 			"blocks": [
 				{
@@ -142,7 +150,11 @@
 						0,
 						-2
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [

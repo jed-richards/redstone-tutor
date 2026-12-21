@@ -2,7 +2,7 @@
 	"title": "Sugar cane farm with a clock",
 	"order": 4,
 	"tier": "overworld",
-	"summary": "A torch-and-repeater clock that fires a piston every couple of seconds, chopping sugar cane as it grows. Teaches repeaters and clocks. Pick up the cane it drops (hoppers can collect it later).",
+	"summary": "A clock that fires a piston to chop sugar cane.",
 	"steps": [
 		{
 			"text": "Make a farm bed: dirt, water beside it, and blocks to hold the water in",
@@ -13,7 +13,11 @@
 						0,
 						0
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -21,7 +25,11 @@
 						0,
 						1
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -29,7 +37,11 @@
 						0,
 						-1
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -45,7 +57,12 @@
 						0,
 						0
 					],
-					"block": "minecraft:dirt"
+					"block": "minecraft:dirt",
+					"accept": [
+						"#minecraft:dirt",
+						"#minecraft:sand"
+					],
+					"label": "dirt, grass or sand"
 				}
 			]
 		},
@@ -71,7 +88,11 @@
 						0,
 						0
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [
@@ -196,7 +217,11 @@
 						2,
 						0
 					],
-					"block": "minecraft:stone"
+					"block": "minecraft:stone",
+					"accept": [
+						"solid"
+					],
+					"label": "any solid block"
 				},
 				{
 					"pos": [

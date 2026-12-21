@@ -85,7 +85,21 @@ public final class BuildParser {
 			// By default every listed property must match.
 			matchProps.addAll(props(json, where).keySet());
 		}
-		return new BlockSpec(pos, state, Set.copyOf(matchProps));
+		List<BlockSpec.Accept> accept = new ArrayList<>();
+		if (json.has("accept")) {
+			for (JsonElement alternative : array(json, "accept", where)) {
+				try {
+					accept.add(BlockSpec.Accept.parse(alternative.getAsString()));
+				} catch (Exception e) {
+					throw new IllegalArgumentException(where + ".accept: bad entry " + alternative + " (use a block id, #tag or solid)");
+				}
+			}
+		}
+		String label = json.has("label") ? string(json, "label", where) : null;
+		if (label == null && !accept.isEmpty()) {
+			label = "any " + accept.get(0).describe();
+		}
+		return new BlockSpec(pos, state, Set.copyOf(matchProps), List.copyOf(accept), label);
 	}
 
 	private static CheckSpec parseCheck(JsonObject json, String where) {

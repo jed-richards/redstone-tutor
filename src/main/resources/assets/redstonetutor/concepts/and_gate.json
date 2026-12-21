@@ -1,7 +1,7 @@
 {
 	"title": "AND: both must be true",
 	"order": 7,
-	"card": "The door opens only when A is on and B is off. That's built from NOT and OR: invert the inputs, join them, then invert again.",
+	"card": "NOT the inputs, join them, NOT again: that's AND.",
 	"body": "Redstone has no AND part, so you build it from NOT and OR using De Morgan's law: A AND B = NOT(NOT A OR NOT B).\n\nIn blocks: each input goes into a block with a torch on it (NOT), the torches join on one dust line (OR), and that line goes into one last block with a torch (NOT). The last torch is only on when both inputs are on.\n\nThis lock uses a twist: lever B isn't inverted, so the door opens for A AND NOT B. Flip which inputs get a torch to change the combination.",
 	"expand": "More levers, longer combination: every extra input is one more block-and-torch (or plain dust for a 'must be off' lever) joining the same line. Hide the circuit behind a wall so the combination isn't obvious."
 }

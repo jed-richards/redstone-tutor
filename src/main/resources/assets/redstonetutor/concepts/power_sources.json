@@ -1,7 +1,7 @@
 {
 	"title": "Power sources",
 	"order": 2,
-	"card": "A pressure plate is a power source: anything standing on it powers whatever is right next to it, like the door.",
+	"card": "A pressure plate powers whatever's right next to it while you stand on it.",
 	"body": "Power sources switch on by themselves when something happens: a pressure plate while someone stands on it, a button for a moment after a click, a lever until it's flipped back.\n\nA source powers the components right next to it (doors, lamps, pistons) and the block it's sitting on. Nothing else needs to be wired up when the output is directly beside the source.",
 	"expand": "Stone plates only notice players and mobs; wooden plates notice dropped items too. A weighted plate gives more power the more things are on it, which is a cheap way to count."
 }

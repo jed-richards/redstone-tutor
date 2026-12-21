@@ -1,7 +1,7 @@
 {
 	"title": "OR: either input works",
 	"order": 4,
-	"card": "The plate and the button both open the door. Two inputs feeding one output is an OR gate: if A or B is on, the output is on.",
+	"card": "Two inputs, one door: either one opens it. That's OR.",
 	"body": "OR is the easiest gate in redstone: just connect both inputs to the same thing. If either one is powered, the output is powered.\n\nTruth table: off+off = closed, on+off = open, off+on = open, on+on = open.\n\nThis door is an OR gate: plate OR button opens it.",
 	"expand": "Add a third input (a button on the other wall) by connecting it the same way. OR scales to as many inputs as you want, like a chain of || in code."
 }

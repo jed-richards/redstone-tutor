@@ -1,7 +1,7 @@
 {
 	"title": "Redstone dust",
 	"order": 5,
-	"card": "Dust is wire. It carries power up to 15 blocks, losing 1 strength per block, and powers what it points into.",
+	"card": "Dust is wire: 15 blocks max, and it powers what it points into.",
 	"body": "Redstone dust works like wire with resistance: power starts at 15 at the source and drops by 1 each block, so after 15 blocks it's gone.\n\nDust connects to other dust and redstone parts beside it. The end of a line points straight ahead and powers the block it points into, plus the block it sits on. Dust running past something sideways doesn't power it.",
 	"expand": "Need to go further than 15 blocks? Drop a repeater into the line: it boosts the signal back to 15."
 }

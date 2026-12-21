@@ -8,8 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 import dev.jedrichards.redstonetutor.content.CheckSpec;
 import dev.jedrichards.redstonetutor.content.Materials;
@@ -104,16 +102,20 @@ public final class StepHud {
 		if (build == null || minecraft.player == null || minecraft.level == null || minecraft.player.hasInfiniteMaterials()) {
 			return List.of();
 		}
-		Map<Item, Integer> remaining = Materials.of(build.spec(),
+		Map<Materials.Requirement, Integer> remaining = Materials.of(build.spec(),
 				block -> build.status(minecraft.level, block) != ActiveBuild.Status.PLACED);
 		StringBuilder missing = new StringBuilder();
-		for (Map.Entry<Item, Integer> entry : remaining.entrySet()) {
-			int short_ = entry.getValue() - Materials.count(minecraft.player.getInventory(), entry.getKey());
+		for (Map.Entry<Materials.Requirement, Integer> entry : remaining.entrySet()) {
+			int short_ = entry.getValue() - entry.getKey().count(minecraft.player.getInventory());
 			if (short_ > 0) {
 				if (!missing.isEmpty()) {
 					missing.append(", ");
 				}
-				missing.append(short_).append(" ").append(new ItemStack(entry.getKey()).getHoverName().getString());
+				String name = entry.getKey().name();
+				if (entry.getKey().spec() != null && entry.getKey().spec().label() != null) {
+					name = entry.getKey().spec().label(); // "any button", lower case mid-sentence
+				}
+				missing.append(short_).append(" ").append(name);
 			}
 		}
 		return missing.isEmpty() ? List.of() : List.of(new Line("Missing: " + missing, BAD));
