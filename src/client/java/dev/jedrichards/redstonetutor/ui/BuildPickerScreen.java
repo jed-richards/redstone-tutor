@@ -74,12 +74,13 @@ public class BuildPickerScreen extends Screen {
 		this.scroll = 0;
 	}
 
-	/** Picks the build and closes the screen. */
+	/** Picks the build and closes the screen. Overridden behaviour for creative lives in {@link CreativeKit}. */
 	private void build() {
 		if (this.selected == null) {
 			return;
 		}
 		Session.select(this.selected.id());
+		CreativeKit.give(this.minecraft, this.selected);
 		this.minecraft.player.sendSystemMessage(Component.translatable("redstonetutor.picker.placed_hint", this.selected.title()));
 		this.onClose();
 	}

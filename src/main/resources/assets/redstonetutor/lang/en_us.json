@@ -10,5 +10,6 @@
 	"redstonetutor.handbook.title": "Redstone handbook",
 	"redstonetutor.handbook.back": "Back",
 	"redstonetutor.handbook.empty": "Nothing here yet. Each build teaches a few ideas; they show up here as you meet them.",
-	"redstonetutor.done": "Redstone Tutor: %s is built and working!"
+	"redstonetutor.done": "Redstone Tutor: %s is built and working!",
+	"redstonetutor.kit.full": "Redstone Tutor: %s materials didn't fit in your inventory."
 }

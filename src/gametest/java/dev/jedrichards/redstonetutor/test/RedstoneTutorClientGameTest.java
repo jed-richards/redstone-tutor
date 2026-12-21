@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -76,7 +77,7 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 			}
 
 			wrongCombination(context, server);
-			screens(context);
+			screens(context, server);
 		}
 	}
 
@@ -103,18 +104,34 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 		assertStep(context, 1);
 		context.takeScreenshot("02-wall-step-card");
 
-		// A wrong block in the wall shows red and doesn't count.
-		server.runCommand("/setblock -1 100 0 minecraft:cobblestone");
+		// A wrong block in the wall shows red and doesn't count (glass doesn't carry power).
+		server.runCommand("/setblock -1 100 0 minecraft:glass");
 		context.waitTicks(5);
 		assertStep(context, 1);
 		context.takeScreenshot("03-wrong-block");
-		server.runCommand("/setblock -1 100 0 minecraft:stone_bricks");
-		server.runCommand("/setblock -1 101 0 minecraft:stone_bricks");
+		// Any solid block works for the wall, any plate and any button for the inputs (issue #2).
+		server.runCommand("/setblock -1 100 0 minecraft:cobblestone");
+		server.runCommand("/setblock -1 101 0 minecraft:oak_planks");
 		server.runCommand("/setblock 1 100 0 minecraft:stone_bricks");
 		server.runCommand("/setblock 1 101 0 minecraft:stone_bricks");
 		context.waitTicks(5);
 		assertStep(context, 2);
 		context.takeScreenshot("04-plate-step-missing");
+		server.runCommand("/setblock 0 100 -1 minecraft:oak_pressure_plate");
+		context.waitTicks(5);
+		assertStep(context, 3);
+		server.runCommand("/setblock 1 101 1 minecraft:oak_button[face=wall,facing=south]");
+		context.waitTicks(5);
+		if (context.computeOnClient(client -> Session.phase()) != Session.Phase.CHECKING) {
+			throw new AssertionError("An oak button should count for 'any button'");
+		}
+		server.runOnServer(mc -> {
+			ServerLevel level = mc.overworld();
+			BlockPos button = new BlockPos(1, 101, 1);
+			((ButtonBlock) level.getBlockState(button).getBlock()).press(level.getBlockState(button), level, button, null);
+		});
+		context.waitFor(client -> Session.checks().index() == 1, 40);
+		context.takeScreenshot("04b-oak-button-works");
 
 		// Facing east turns the build: the plate (authored at z-1, "outside") ends up west of the door.
 		context.runOnClient(client -> {
@@ -253,7 +270,7 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> Session.clear());
 	}
 
-	private static void screens(ClientGameTestContext context) {
+	private static void screens(ClientGameTestContext context, TestServerContext server) {
 		context.getInput().pressKey(InputConstants.KEY_R);
 		context.waitFor(client -> client.gui.screen() != null, 100);
 		context.waitTicks(5);
@@ -265,6 +282,57 @@ public class RedstoneTutorClientGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
+
+		// Creative "Build this" fills the hotbar (issue #3); a sword in slot 1 gets moved, not lost.
+		context.runOnClient(client -> {
+			client.player.getInventory().clearContent();
+			Session.select("sugar_cane_clock");
+		});
+		server.runCommand("/clear @a");
+		server.runCommand("/item replace entity @a hotbar.0 with minecraft:diamond_sword");
+		context.waitTicks(10);
+		context.getInput().pressKey(InputConstants.KEY_R);
+		context.waitFor(client -> client.gui.screen() != null, 100);
+		context.clickScreenButton("redstonetutor.picker.build");
+		context.waitTicks(10);
+		context.runOnClient(client -> {
+			var inventory = client.player.getInventory();
+			List<net.minecraft.world.item.Item> expected = List.of(Items.STONE, Items.WATER_BUCKET, Items.DIRT, Items.SUGAR_CANE,
+					Items.REDSTONE_TORCH, Items.REPEATER, Items.REDSTONE, Items.PISTON);
+			for (int i = 0; i < expected.size(); i++) {
+				if (!inventory.getItem(i).is(expected.get(i))) {
+					throw new AssertionError("Hotbar slot " + i + " is " + inventory.getItem(i) + ", expected " + expected.get(i));
+				}
+			}
+			boolean swordKept = false;
+			for (int i = 9; i < 36; i++) {
+				swordKept |= inventory.getItem(i).is(Items.DIAMOND_SWORD);
+			}
+			if (!swordKept) {
+				throw new AssertionError("The sword from hotbar slot 1 should have moved into the inventory");
+			}
+		});
+		context.waitTicks(10);
+		// The server has to agree (creative slot packets), not just the client.
+		int serverStone = server.computeOnServer(mc ->
+				mc.getPlayerList().getPlayers().get(0).getInventory().getItem(0).getCount());
+		if (serverStone != 5) {
+			throw new AssertionError("Server sees " + serverStone + " stone in slot 1, expected 5");
+		}
+		context.takeScreenshot("creative-kit-hotbar");
+
+		// 1920x1080 with auto GUI scale (issue #1): everything has to fit or scroll.
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(client -> client.options.guiScale().set(0));
+		context.waitTicks(5);
+		context.getInput().pressKey(InputConstants.KEY_R);
+		context.waitFor(client -> client.gui.screen() != null, 100);
+		context.waitTicks(5);
+		context.takeScreenshot("picker-1080p-auto");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(2);
+		context.getInput().resizeWindow(1280, 720);
+		context.runOnClient(client -> client.options.guiScale().set(2));
 	}
 
 	private static void setLever(TestServerContext server, BlockPos pos, boolean on) {
