@@ -66,6 +66,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 
 - Positions are relative to the anchor, authored facing south, rotated with `BlockState.rotate`.
 - Placement matches block id + the props listed (so transient props like `powered` don't matter). An optional `"match": [...]` narrows that further, e.g. a door only needs `half` to match.
+- `"accept": [...]` lists blocks that work just as well: a block id, a `#tag` (e.g. `#minecraft:buttons`), or `"solid"` for any block that carries redstone power. `"label"` names the group in steps and the materials list ("any button" is generated if omitted). An accepted block without a matched prop (a plank has no `facing`) still counts.
 - Materials list is derived from the blocks.
 
 ## Architecture (client source set)
@@ -87,7 +88,7 @@ Builds and concepts are JSON in `assets/redstonetutor/builds/` and `assets/redst
 
 ## Versioning
 
-A minor release after each milestone (0.2.0, 0.3.0, …), patch releases only for fixes, and v1.0.0 once it's stable. Bumping `version=` in `gradle.properties` on `main` publishes the release; `-dev` versions are never released. (v0.1.0 is an empty early release and v0.1.1 has milestones 1–2; both stay.)
+A minor release after each milestone or batch of issue fixes (0.2.0, 0.3.0, …), patch releases only for fixes, and v1.0.0 once it's stable. Bumping `version=` in `gradle.properties` on `main` publishes the release; `-dev` versions are never released. (v0.1.0 is an empty early release and v0.1.1 has milestones 1–2; both stay.)
 
 ## Later ideas
 

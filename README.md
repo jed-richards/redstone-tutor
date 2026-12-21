@@ -24,9 +24,9 @@ All four use overworld materials only (build 3 needs 2 slime balls for the stick
 
 Keys can be changed under Options → Controls → Key Binds → Redstone Tutor.
 
-1. Press **R**, pick a build, press **Build this**.
+1. Press **R**, pick a build, press **Build this**. In creative, this also puts the build's materials in your hotbar (anything already there is moved into your inventory).
 2. Look at the spot on the ground where it should go and press **G**.
-3. Place the light-blue ghost blocks. A red box means the wrong block (or the right block facing the wrong way). The box in the top-left says what to place next and, in survival, what you're still missing.
+3. Place the light-blue ghost blocks. A red box means the wrong block (or the right block facing the wrong way). Where any kind will do (any button, any solid block for walls), the step says so. The box in the top-left says what to place next and, in survival, what you're still missing.
 4. When everything is placed, the mod asks you to try it ("Press the button") and watches for the right result ("the door opens"). If nothing happens, you get a hint.
 5. Every idea you meet goes into the handbook (R → Handbook).
 
